@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Rawat Jalan – RSUD Bangun Purba Jan–Jun 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f5f5f3; color: #0b0b0b; font-size: 14px; line-height: 1.6; }
+  .page { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+  .hdr { padding-bottom: 16px; border-bottom: 1px solid #e0dfd8; margin-bottom: 20px; }
+  .hdr-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 3px 9px; border-radius: 4px; font-weight: 600; }
+  .badge-blue  { background: #ddeeff; color: #0c447c; }
+  .badge-green { background: #e4f3d5; color: #27500a; }
+  .badge-amber { background: #fef0d5; color: #633806; }
+  .badge-red   { background: #fdeaea; color: #7a1010; }
+  .hdr h1 { font-size: 22px; font-weight: 700; color: #1a1a18; }
+  .hdr p  { font-size: 13px; color: #52514e; margin-top: 3px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid #e8e7e0; border-radius: 10px; padding: 14px 16px; }
+  .kpi-lbl { font-size: 12px; color: #52514e; margin-bottom: 5px; }
+  .kpi-val { font-size: 26px; font-weight: 700; color: #1a1a18; }
+  .kpi-sub { font-size: 11px; color: #898781; margin-top: 2px; }
+  .card { background: #fff; border: 1px solid #e8e7e0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card h3 { font-size: 13px; font-weight: 600; color: #1a1a18; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .bar-chart { display: flex; flex-direction: column; gap: 7px; }
+  .bar-row  { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+  .bar-lbl  { width: 130px; text-align: right; color: #52514e; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-bg   { flex: 1; background: #f1f0e9; border-radius: 3px; height: 16px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; }
+  .bar-val  { width: 32px; text-align: right; color: #898781; font-size: 11px; flex-shrink: 0; }
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f0e9; font-size: 12px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-name { color: #52514e; }
+  .stat-val  { font-weight: 600; color: #1a1a18; }
+  .stat-pct  { font-size: 10px; color: #898781; margin-left: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11px; color: #52514e; }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-dot  { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+  .donut-wrap { display: flex; align-items: center; gap: 16px; }
+  .donut-leg  { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+  .donut-leg-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
+  .donut-leg-lbl { display: flex; align-items: center; gap: 6px; color: #52514e; }
+  .donut-leg-val { font-weight: 600; color: #1a1a18; }
+  .diag-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f1f0e9; }
+  .diag-item:last-child { border-bottom: none; }
+  .diag-rank { width: 20px; font-size: 11px; color: #898781; flex-shrink: 0; padding-top: 1px; }
+  .diag-name { flex: 1; font-size: 12px; color: #1a1a18; line-height: 1.4; }
+  .diag-kode { font-size: 10px; color: #898781; display: block; margin-top: 2px; }
+  .diag-cnt  { font-size: 13px; font-weight: 600; color: #1a1a18; flex-shrink: 0; }
+  .month-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .mtab { font-size: 12px; padding: 5px 12px; border-radius: 5px; border: 1px solid #d3d2c8; cursor: pointer; color: #52514e; background: #f5f5f3; }
+  .mtab.active { background: #ddeeff; color: #0c447c; border-color: #b5d4f4; font-weight: 600; }
+  .month-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .month-kpi-box { background: #f5f5f3; border-radius: 8px; padding: 10px 12px; }
+  .month-kpi-lbl { font-size: 11px; color: #52514e; margin-bottom: 3px; }
+  .month-kpi-val { font-size: 18px; font-weight: 700; color: #1a1a18; }
+  .month-kpi-sub { font-size: 10px; color: #898781; }
+  .note { font-size: 11px; color: #898781; margin-top: 16px; padding: 8px 12px; background: #f5f5f3; border-radius: 6px; border-left: 3px solid #d3d2c8; }
+  .footer { text-align: center; font-size: 11px; color: #b4b2a9; margin-top: 32px; padding-top: 16px; border-top: 1px solid #e8e7e0; }
+  /* LOADING */
+  #loading-overlay { position:fixed; inset:0; background:rgba(245,245,243,0.95); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:999; gap:12px; }
+  .spinner { width:36px; height:36px; border:3px solid #e0dfd8; border-top-color:#2a78d6; border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loading-overlay p { font-size:13px; color:#52514e; }
+  #error-bar { display:none; background:#fdeaea; border:1px solid #f5b8b8; color:#7a1010; font-size:12px; padding:10px 14px; border-radius:8px; margin-bottom:14px; }
+  #last-updated { font-size:11px; color:#898781; margin-left:8px; }
+  @media (max-width: 640px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .row2 { grid-template-columns: 1fr; }
+    .month-kpi { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p>Mengambil data dari Google Sheets...</p>
+</div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-top">
+      <span class="badge badge-blue">&#127973; RSUD Bangun Purba</span>
+      <span class="badge badge-green" id="badge-periode">Memuat...</span>
+      <span class="badge badge-amber" id="badge-total">– Kunjungan</span>
+      <span class="badge badge-green" id="badge-live" style="display:none">&#128994; Live</span>
+      <span id="last-updated"></span>
+    </div>
+    <h1>Dashboard Rekap Rawat Jalan</h1>
+    <p>Data kunjungan pasien rawat jalan &nbsp;&middot;&nbsp; Sumber: Google Sheets RSUD &nbsp;&middot;&nbsp; Auto-update setiap buka</p>
+  </div>
+
+  <div id="error-bar">&#9888; Gagal mengambil data dari Google Sheets. Menampilkan data terakhir yang tersimpan.</div>
+
+  <!-- KPI -->
+  <div class="kpi-row" id="kpi-row">
+    <div class="kpi"><div class="kpi-lbl">Total Kunjungan</div><div class="kpi-val" id="kpi-total">–</div><div class="kpi-sub" id="kpi-periode">–</div></div>
+    <div class="kpi"><div class="kpi-lbl">Rata-rata / Bulan</div><div class="kpi-val" id="kpi-avg">–</div><div class="kpi-sub">Per bulan aktif</div></div>
+    <div class="kpi"><div class="kpi-lbl">Kasus Baru</div><div class="kpi-val" id="kpi-baru">–</div><div class="kpi-sub" id="kpi-baru-pct">–</div></div>
+    <div class="kpi"><div class="kpi-lbl">Kasus Lama</div><div class="kpi-val" id="kpi-lama">–</div><div class="kpi-sub" id="kpi-lama-pct">–</div></div>
+  </div>
+
+  <!-- TREND -->
+  <div class="card">
+    <h3>Tren Kunjungan Bulanan</h3>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:#2a78d6"></span>Total kunjungan</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#1baf7a"></span>BPJS Kesehatan</span>
+      <span class="leg-item"><span class="leg-dot" style="background:#eda100"></span>Umum / Mandiri</span>
+    </div>
+    <div style="position:relative;height:240px"><canvas id="trend-chart"></canvas></div>
+  </div>
+
+  <!-- POLI + KASUS -->
+  <div class="row2">
+    <div class="card">
+      <h3>Kunjungan per Poliklinik</h3>
+      <div class="bar-chart" id="poli-chart"></div>
+    </div>
+    <div class="card">
+      <h3>Kasus Baru vs Kasus Lama</h3>
+      <div class="legend">
+        <span class="leg-item"><span class="leg-dot" style="background:#1baf7a"></span>Kasus Baru</span>
+        <span class="leg-item"><span class="leg-dot" style="background:#2a78d6"></span>Kasus Lama</span>
+      </div>
+      <div style="position:relative;height:200px"><canvas id="kasus-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- STATUS + JK -->
+  <div class="row2">
+    <div class="card">
+      <h3>Status Jaminan Pasien</h3>
+      <div class="donut-wrap">
+        <div style="position:relative;width:120px;height:120px;flex-shrink:0"><canvas id="donut-chart"></canvas></div>
+        <div class="donut-leg" id="donut-leg"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Jenis Kelamin</h3>
+      <div id="jk-bar" style="margin-bottom:16px"></div>
+      <h3 style="margin-top:4px">Cara Masuk Pasien</h3>
+      <div id="cara-masuk"></div>
+    </div>
+  </div>
+
+  <!-- DIAGNOSA -->
+  <div class="card">
+    <h3>10 Diagnosa Terbanyak</h3>
+    <div id="diag-list"></div>
+  </div>
+
+  <!-- DETAIL BULANAN -->
+  <div class="card">
+    <h3>Detail per Bulan</h3>
+    <div class="month-tabs" id="month-tabs"></div>
+    <div class="month-kpi" id="month-detail"></div>
+  </div>
+
+  <p class="note" id="note-text">&#8505; Memuat data...</p>
+  <div class="footer">Dashboard Rawat Jalan &nbsp;&middot;&nbsp; RSUD Bangun Purba &nbsp;&middot;&nbsp; Data live dari Google Sheets</div>
+</div>
+
+<script>
+// ============================================================
+// KONFIGURASI — ganti URL ini jika sheet berubah
+// ============================================================
+const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vS_0qCNbL38nYqjSfV_38WiWQIMWlfS0OElKO_nJ1nvthR6KP2WiQYrYp9BSfpgz2VtWf7u0ObVZ8Zg/pub?output=csv';
+const CORS_PROXY = 'https://corsproxy.io/?';
+// ============================================================
+
+const COLORS = ['#2a78d6','#1baf7a','#eda100','#4a3aa7','#e34948','#e87ba4','#eb6834','#73726c','#639922','#185FA5'];
+const BULAN_ORDER = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+let trendChartInst = null, kasusChartInst = null, donutChartInst = null;
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  return lines.map(line => {
+    const result = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+      else { cur += c; }
+    }
+    result.push(cur.trim());
+    return result;
+  });
+}
+
+function detectColumns(rows) {
+  // Try to detect which column is which by scanning first few rows
+  // We look for columns containing date-like values, poli names, diagnosa, etc.
+  const sample = rows.slice(0, 10);
+  let dateCol = -1, poliCol = -1, diagCol = -1, kodeCol = -1, jkCol = -1, statusCol = -1, caraMasukCol = -1;
+
+  for (let c = 0; c < (sample[0] || []).length; c++) {
+    const vals = sample.map(r => (r[c]||'').trim());
+    const joined = vals.join('|').toLowerCase();
+    if (dateCol < 0 && vals.some(v => /\d{1,2}\s+\w+\s+20\d\d/.test(v))) dateCol = c;
+    if (poliCol < 0 && joined.includes('poli')) poliCol = c;
+    if (jkCol < 0 && vals.some(v => v === 'L' || v === 'P') && vals.filter(v => v==='L'||v==='P').length > 3) jkCol = c;
+    if (statusCol < 0 && joined.includes('bpjs')) statusCol = c;
+    if (caraMasukCol < 0 && joined.includes('datang sendiri')) caraMasukCol = c;
+    if (diagCol < 0 && vals.some(v => v.length > 20 && /[A-Z]/.test(v) && !/POLI|BPJS|UMUM/.test(v))) diagCol = c;
+  }
+
+  // Detect kode ICD (short, uppercase, numbers like I10, E11.9, K30)
+  for (let c = 0; c < (sample[0]||[]).length; c++) {
+    const vals = sample.map(r => (r[c]||'').trim());
+    if (vals.some(v => /^[A-Z]\d{2}(\.\d)?$/.test(v))) { kodeCol = c; break; }
+  }
+
+  return { dateCol, poliCol, diagCol, kodeCol, jkCol, statusCol, caraMasukCol };
+}
+
+function extractMonth(dateStr) {
+  const m = dateStr.match(/(\w+)\s+20\d\d/);
+  return m ? m[1] : null;
+}
+
+function normalizeStatus(s) {
+  s = (s||'').toUpperCase();
+  if (s.includes('BPJS') && (s.includes('KESEHAT') || s === 'BPJS KESEHATAN' || s === 'BPJS - BPJS KESEHATAN' || s === 'BPJS')) return 'BPJS Kesehatan';
+  if (s.includes('UMUM') || s.includes('UM -')) return 'Umum / Mandiri';
+  if (s.includes('KETENAGA') || s.includes('TK -')) return 'BPJS Ketenagakerjaan';
+  if (s.includes('PEMDA') || s.includes('JAMKESDA') || s.includes('PROGRAM')) return 'Program (Pemda)';
+  if (s.length > 0) return 'Lainnya';
+  return 'Tidak Diketahui';
+}
+
+function processData(rows) {
+  // Filter valid rows (skip header-like rows, empty rows)
+  const validRows = rows.filter(r => r.length > 3 && r[0] && !r[0].includes('#') && r.some(c => c.length > 0));
+
+  const cols = detectColumns(validRows);
+
+  // Fallback column mapping if detection fails (based on known CSV structure)
+  const dc = cols.dateCol >= 0 ? cols.dateCol : 1;
+  const pc = cols.poliCol >= 0 ? cols.poliCol : 9;
+  const diagc = cols.diagCol >= 0 ? cols.diagCol : 11;
+  const kodec = cols.kodeCol >= 0 ? cols.kodeCol : 12;
+  const jkc = cols.jkCol >= 0 ? cols.jkCol : 5;
+  const sc = cols.statusCol >= 0 ? cols.statusCol : 16;
+  const cmc = cols.caraMasukCol >= 0 ? cols.caraMasukCol : 17;
+
+  const monthlyTotal = {}, monthlyBPJS = {}, monthlyUmum = {}, monthlyBaru = {}, monthlyLama = {};
+  const poliCount = {}, diagCount = {}, diagNames = {}, statusCount = {}, jkCount = { L:0, P:0 }, caraCount = {};
+  let total = 0, totalBaru = 0, totalLama = 0;
+
+  validRows.forEach(r => {
+    const dateStr = (r[dc]||'').trim();
+    const bln = extractMonth(dateStr);
+    if (!bln || !BULAN_ORDER.includes(bln)) return;
+
+    total++;
+    monthlyTotal[bln] = (monthlyTotal[bln]||0) + 1;
+
+    const status = normalizeStatus(r[sc]);
+    statusCount[status] = (statusCount[status]||0) + 1;
+    if (status === 'BPJS Kesehatan') monthlyBPJS[bln] = (monthlyBPJS[bln]||0) + 1;
+    else if (status === 'Umum / Mandiri') monthlyUmum[bln] = (monthlyUmum[bln]||0) + 1;
+
+    const poli = (r[pc]||'').trim();
+    if (poli) poliCount[poli] = (poliCount[poli]||0) + 1;
+
+    const diag = (r[diagc]||'').trim();
+    const kode = (r[kodec]||'').trim();
+    if (diag && diag.length > 3 && !/^[✓✕]$/.test(diag)) {
+      diagCount[kode||diag] = (diagCount[kode||diag]||0) + 1;
+      if (!(kode||diag in diagNames)) diagNames[kode||diag] = diag;
+    }
+
+    const jk = (r[jkc]||'').trim();
+    if (jk === 'L' || jk === 'P') jkCount[jk]++;
+
+    const cara = (r[cmc]||'').trim();
+    if (cara) caraCount[cara] = (caraCount[cara]||0) + 1;
+
+    // Kasus baru/lama — scan all columns for checkmark
+    const allCols = r.join('');
+    const baruIdx = r.findIndex(c => c === '✓');
+    const lamaIdx = r.findLastIndex ? r.findLastIndex(c => c === '✓') : -1;
+    const baruCount = r.filter(c => c === '✓').length;
+    if (baruCount >= 1) { monthlyBaru[bln] = (monthlyBaru[bln]||0) + 1; totalBaru++; }
+    if (baruCount >= 2 || (baruCount === 1 && r.some((c,i) => c === '✓' && i > baruIdx))) {
+      monthlyLama[bln] = (monthlyLama[bln]||0) + 1; totalLama++;
+    }
+  });
+
+  const bulanAda = BULAN_ORDER.filter(b => monthlyTotal[b]);
+  const poliSorted = Object.entries(poliCount).sort((a,b) => b[1]-a[1]).slice(0,10);
+  const diagSorted = Object.entries(diagCount).sort((a,b) => b[1]-a[1]).slice(0,10).map(([k,c]) => ({ kode:k, nama:diagNames[k]||k, cnt:c }));
+  const statusSorted = Object.entries(statusCount).sort((a,b) => b[1]-a[1]);
+
+  return { total, totalBaru, totalLama, bulanAda, monthlyTotal, monthlyBPJS, monthlyUmum, monthlyBaru, monthlyLama, poliSorted, diagSorted, statusSorted, jkCount, caraCount };
+}
+
+function renderDashboard(d) {
+  const { total, totalBaru, totalLama, bulanAda, monthlyTotal, monthlyBPJS, monthlyUmum, monthlyBaru, monthlyLama, poliSorted, diagSorted, statusSorted, jkCount, caraCount } = d;
+
+  // Header badges
+  const periode = bulanAda.length >= 2 ? `${bulanAda[0]} – ${bulanAda[bulanAda.length-1]} 2026` : (bulanAda[0]||'') + ' 2026';
+  document.getElementById('badge-periode').textContent = periode;
+  document.getElementById('badge-total').textContent = total.toLocaleString('id-ID') + ' Kunjungan';
+  document.getElementById('badge-live').style.display = 'inline-block';
+  const now = new Date();
+  document.getElementById('last-updated').textContent = `Diperbarui: ${now.toLocaleDateString('id-ID')} ${now.toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'})}`;
+
+  // KPI
+  document.getElementById('kpi-total').textContent = total.toLocaleString('id-ID');
+  document.getElementById('kpi-periode').textContent = periode;
+  document.getElementById('kpi-avg').textContent = Math.round(total / (bulanAda.length||1)).toLocaleString('id-ID');
+  document.getElementById('kpi-baru').textContent = totalBaru.toLocaleString('id-ID');
+  document.getElementById('kpi-baru-pct').textContent = Math.round(totalBaru/total*100) + '% dari total';
+  document.getElementById('kpi-lama').textContent = totalLama.toLocaleString('id-ID');
+  document.getElementById('kpi-lama-pct').textContent = Math.round(totalLama/total*100) + '% dari total';
+
+  // Trend chart
+  const blnLabels = bulanAda.map(b => b.substring(0,3));
+  const trendData = { total: bulanAda.map(b => monthlyTotal[b]||0), bpjs: bulanAda.map(b => monthlyBPJS[b]||0), umum: bulanAda.map(b => monthlyUmum[b]||0) };
+  if (trendChartInst) trendChartInst.destroy();
+  trendChartInst = new Chart(document.getElementById('trend-chart'), {
+    type:'line',
+    data:{ labels:blnLabels, datasets:[
+      {label:'Total',data:trendData.total,borderColor:'#2a78d6',backgroundColor:'rgba(42,120,214,0.07)',borderWidth:2,pointRadius:5,pointBackgroundColor:'#2a78d6',tension:0.3,fill:true},
+      {label:'BPJS',data:trendData.bpjs,borderColor:'#1baf7a',backgroundColor:'transparent',borderWidth:2,pointRadius:4,pointBackgroundColor:'#1baf7a',tension:0.3},
+      {label:'Umum',data:trendData.umum,borderColor:'#eda100',backgroundColor:'transparent',borderWidth:2,pointRadius:4,pointBackgroundColor:'#eda100',tension:0.3,borderDash:[5,3]},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:12},color:'#52514e'},grid:{display:false}},y:{ticks:{font:{size:11},color:'#898781'},grid:{color:'#eeede6'},beginAtZero:true}}}
+  });
+
+  // Poli bar chart
+  const poliEl = document.getElementById('poli-chart');
+  poliEl.innerHTML = '';
+  const maxPoli = poliSorted[0]?.[1] || 1;
+  poliSorted.forEach(([name,cnt],i) => {
+    poliEl.innerHTML += `<div class="bar-row"><div class="bar-lbl" title="${name}">${name}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(cnt/maxPoli*100)}%;background:${COLORS[i%COLORS.length]}"></div></div><div class="bar-val">${cnt}</div></div>`;
+  });
+
+  // Kasus baru vs lama chart
+  if (kasusChartInst) kasusChartInst.destroy();
+  kasusChartInst = new Chart(document.getElementById('kasus-chart'), {
+    type:'bar',
+    data:{labels:blnLabels,datasets:[
+      {label:'Kasus Baru',data:bulanAda.map(b=>monthlyBaru[b]||0),backgroundColor:'#1baf7a',barPercentage:0.4},
+      {label:'Kasus Lama',data:bulanAda.map(b=>monthlyLama[b]||0),backgroundColor:'#2a78d6',barPercentage:0.4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:11},color:'#52514e'},grid:{display:false}},y:{ticks:{font:{size:10},color:'#898781'},grid:{color:'#eeede6'},beginAtZero:true}}}
+  });
+
+  // Donut chart
+  const donutColors = ['#2a78d6','#eda100','#1baf7a','#e34948','#73726c'];
+  if (donutChartInst) donutChartInst.destroy();
+  donutChartInst = new Chart(document.getElementById('donut-chart'), {
+    type:'doughnut',
+    data:{labels:statusSorted.map(s=>s[0]),datasets:[{data:statusSorted.map(s=>s[1]),backgroundColor:donutColors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:false}},cutout:'65%'}
+  });
+  const donutLeg = document.getElementById('donut-leg');
+  donutLeg.innerHTML = '';
+  statusSorted.forEach(([nm,cnt],i) => {
+    const pct = Math.round(cnt/total*100);
+    donutLeg.innerHTML += `<div class="donut-leg-row"><span class="donut-leg-lbl"><span class="leg-dot" style="background:${donutColors[i%donutColors.length]}"></span>${nm}</span><span class="donut-leg-val">${cnt} <span style="color:#898781;font-weight:400">(${pct}%)</span></span></div>`;
+  });
+
+  // JK bar
+  const jkEl = document.getElementById('jk-bar');
+  jkEl.innerHTML = '';
+  const maxJK = Math.max(jkCount.L, jkCount.P, 1);
+  [['Perempuan',jkCount.P,'#e87ba4'],['Laki-laki',jkCount.L,'#2a78d6']].forEach(([lbl,val,col]) => {
+    jkEl.innerHTML += `<div class="bar-row"><div class="bar-lbl" style="width:80px">${lbl}</div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(val/maxJK*100)}%;background:${col}"></div></div><div class="bar-val">${val}</div></div>`;
+  });
+
+  // Cara masuk
+  const caraEl = document.getElementById('cara-masuk');
+  caraEl.innerHTML = '';
+  Object.entries(caraCount).sort((a,b)=>b[1]-a[1]).forEach(([nm,cnt]) => {
+    const pct = Math.round(cnt/total*100);
+    caraEl.innerHTML += `<div class="stat-row"><span class="stat-name">${nm||'Tidak Diketahui'}</span><span><span class="stat-val">${cnt}</span><span class="stat-pct">${pct}%</span></span></div>`;
+  });
+
+  // Diagnosa
+  const diagEl = document.getElementById('diag-list');
+  diagEl.innerHTML = '';
+  diagSorted.forEach(({kode,nama,cnt},i) => {
+    const pct = Math.round(cnt/total*100);
+    const shortNama = nama.length > 60 ? nama.substring(0,58)+'...' : nama;
+    diagEl.innerHTML += `<div class="diag-item"><span class="diag-rank">${i+1}.</span><span class="diag-name">${shortNama}<span class="diag-kode">${kode}</span></span><span class="diag-cnt">${cnt} <span style="color:#898781;font-size:10px;font-weight:400">(${pct}%)</span></span></div>`;
+  });
+
+  // Month tabs
+  const tabsEl = document.getElementById('month-tabs');
+  tabsEl.innerHTML = '';
+  let activeBln = bulanAda[0];
+  function renderMonthDetail(bln) {
+    const t = monthlyTotal[bln]||0;
+    const bp = monthlyBPJS[bln]||0;
+    const um = monthlyUmum[bln]||0;
+    const br = monthlyBaru[bln]||0;
+    const lm = monthlyLama[bln]||0;
+    document.getElementById('month-detail').innerHTML = `
+      <div class="month-kpi-box"><div class="month-kpi-lbl">Total Kunjungan</div><div class="month-kpi-val">${t}</div></div>
+      <div class="month-kpi-box"><div class="month-kpi-lbl">Kasus Baru</div><div class="month-kpi-val">${br}</div><div class="month-kpi-sub">${t?Math.round(br/t*100):0}% dari bulan ini</div></div>
+      <div class="month-kpi-box"><div class="month-kpi-lbl">BPJS Kesehatan</div><div class="month-kpi-val">${bp}</div><div class="month-kpi-sub">${t?Math.round(bp/t*100):0}% dari bulan ini</div></div>
+      <div class="month-kpi-box"><div class="month-kpi-lbl">Umum / Mandiri</div><div class="month-kpi-val">${um}</div><div class="month-kpi-sub">${t?Math.round(um/t*100):0}% dari bulan ini</div></div>`;
+  }
+  bulanAda.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'mtab' + (b === activeBln ? ' active' : '');
+    btn.textContent = b;
+    btn.onclick = () => {
+      activeBln = b;
+      document.querySelectorAll('.mtab').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderMonthDetail(b);
+    };
+    tabsEl.appendChild(btn);
+  });
+  renderMonthDetail(activeBln);
+
+  // Note
+  document.getElementById('note-text').textContent = `ℹ️ Total ${total.toLocaleString('id-ID')} kunjungan dari ${periode} · Kasus baru: ${totalBaru} · Kasus lama: ${totalLama} · Data diambil langsung dari Google Sheets RSUD Bangun Purba`;
+}
+
+async function fetchAndRender() {
+  try {
+    // Try direct first, then CORS proxy
+    let text = null;
+    try {
+      const res = await fetch(CSV_URL, { cache: 'no-cache' });
+      if (res.ok) text = await res.text();
+    } catch(e) {}
+
+    if (!text) {
+      const res = await fetch(CORS_PROXY + encodeURIComponent(CSV_URL), { cache: 'no-cache' });
+      if (!res.ok) throw new Error('Fetch failed');
+      text = await res.text();
+    }
+
+    const rows = parseCSV(text);
+    const data = processData(rows);
+    renderDashboard(data);
+    document.getElementById('loading-overlay').style.display = 'none';
+  } catch(err) {
+    document.getElementById('loading-overlay').style.display = 'none';
+    document.getElementById('error-bar').style.display = 'block';
+    document.getElementById('error-bar').textContent = '⚠️ Gagal mengambil data dari Google Sheets: ' + err.message + '. Pastikan spreadsheet sudah di-publish (File → Share → Publish to web).';
+  }
+}
+
+fetchAndRender();
+</script>
+</body>
+</html>
